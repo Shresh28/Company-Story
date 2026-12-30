@@ -8,9 +8,11 @@ const source = JSON.parse(readFileSync(new URL('../src/data/filings.json', impor
 
 test('timeline orders company events and shows both sides of the loan date conflict', () => {
   const events = buildTimelineView(processFilings(source));
-  assert.equal(events.length, 6);
+  assert.equal(events.length, 14);
   assert.equal(events[0].id, 'S1001');
   assert.deepEqual(events.map(e => e.filed), events.map(e => e.filed).sort());
+  assert.equal(events.find(e => e.id === 'S1239').revenueInr, 89100000);
+  assert.equal(events.find(e => e.id === 'S1239').profitInr, 7700000);
   for (const id of ['S1102', 'S1190']) {
     const warning = events.find(e => e.id === id).warnings.find(w => w.dateConflict);
     assert.deepEqual(warning.references.map(r => r.id).sort(), ['S1102', 'S1190']);

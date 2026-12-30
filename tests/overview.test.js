@@ -45,7 +45,7 @@ test('overview uses the latest eligible filings in date order', () => {
 test('overview renders processed metrics, highlights and recent events', () => {
   const html = renderToStaticMarkup(React.createElement(Overview, { data: processFilings(source) }));
   for (const text of ['Latest revenue', '11,24,60,000', '1,02,30,000', '2024-25',
-    '2022-23', '11 Jul 2016', 'Company highlights', 'Meera Joshi', 'Recent events']) {
+    '2022-23', '11 Jul 2016', 'Company highlights', 'Meera Joshi', 'Recent events', 'Filing S1239']) {
     assert.ok(html.includes(text), text);
   }
 });
@@ -67,7 +67,7 @@ test('missing data has clear fallbacks and zero values remain visible', () => {
 test('financials render charts, filing references and review notes', () => {
   const html = renderToStaticMarkup(React.createElement(Financials, { data: processFilings(source) }));
   for (const text of ['Revenue', 'Profit', 'S1171', '2020-21', 'Missing accounts',
-    'Revenue outlier', 'Revenue growth needs review', 'Loss', 'Profit growth', 'Revised']) {
+    'Unit inferred', 'Loss', 'Profit growth', 'Revised']) {
     assert.ok(html.includes(text), text);
   }
   const empty = renderToStaticMarkup(React.createElement(Financials, { data: processFilings({ filings: [] }) }));
@@ -98,8 +98,8 @@ test('governance renders history, references, gaps and empty states', () => {
 
 test('data quality renders explanations, references and original records', () => {
   const html = renderToStaticMarkup(React.createElement(DataQuality, { data: processFilings(source) }));
-  for (const text of ['Duplicate filing', 'Revised accounts', 'Missing financial year', 'Unusual revenue',
-    'Inconsistent date formats', 'Loan chronology conflict', 'Large financial change', 'Handling',
+  for (const text of ['Duplicate filing', 'Revised accounts', 'Missing financial year', 'Inferred unit correction',
+    'Inconsistent date formats', 'Loan chronology conflict', 'Handling',
     'S1171', 'S1166', 'S1190', 'S1102', 'Adjacent filings for context', 'capital_inr']) {
     // The incorporation record is included among the mixed-date references.
     assert.ok(html.includes(text), text);

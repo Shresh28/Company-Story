@@ -51,12 +51,13 @@ export default function Governance({ data }) {
     </section>
     <section className="governance-panel" aria-labelledby="shareholders-title">
       <div className="eyebrow">Ownership</div><h3 id="shareholders-title">Shareholder counts</h3>
-      <p>Counts are shown for reported financial years. Counts do not identify individual holdings.</p>
+      <p>Annual returns are available only for the years present in the source data. Counts do not identify individual holdings.</p>
       {history.length ? <ul className="shareholder-history">{history.map(row => <li key={row.year}>
         <div className="shareholder-heading"><strong>{row.financialYear}</strong><span>{number(row.shareholders)} shareholders</span></div>
         <div className="count-track" aria-hidden="true"><div style={{ width: (row.shareholders / maxCount * 100) + '%' }}/></div>
         <div className="count-change">{row.change == null ? 'First reported count'
-          : signed(row.change) + ' since ' + row.previousYear + (row.gap ? ' · intervening years unavailable' : '')}</div>
+          : (row.change === 0 ? 'No change' : signed(row.change) + ' compared with ' + row.previousYear) +
+            (row.gap ? ' · intervening years unavailable' : '')}</div>
         <Source row={row}/>
         {row.alternatives.length > 0 && <div className="governance-review">Multiple returns for this year. Latest filing shown.
           <ul>{row.alternatives.map(other => <li key={other.index}><Source row={other}/></li>)}</ul></div>}

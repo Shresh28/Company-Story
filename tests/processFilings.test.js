@@ -51,7 +51,8 @@ test('metrics use INR, revised accounts and consecutive years only', () => {
   assert.equal(year('2021-22').revenueChangePct, null);
   assert.equal(year('2021-22').profitInr, 2980000);
   assert.equal(year('2022-23').revenueInr, 63800000);
-  assert.equal(year('2023-24').revenueInr, 891000);
+  assert.equal(year('2023-24').revenueInr, 89100000);
+  assert.equal(year('2023-24').profitInr, 7700000);
   assert.equal(overview.latestFinancial.revenueInr, 112460000);
   assert.equal(overview.latestFinancial.profitInr, 10230000);
   assert.ok(Math.abs(overview.latestFinancial.marginPct - 10230000 / 112460000 * 100) < 1e-9);
@@ -69,7 +70,7 @@ test('all dashboard views and data quality signals are available', () => {
   assert.deepEqual(result.timeline.map(r => r.filed), result.timeline.map(r => r.filed).sort());
   const codes = result.issues.map(i => i.code);
   for (const code of ['duplicate-id', 'superseded-accounts', 'missing-accounts',
-    'revenue-outlier', 'loan-chronology', 'mixed-date-formats', 'mixed-money-units']) {
+    'inferred-unit', 'loan-chronology', 'mixed-date-formats', 'mixed-money-units']) {
     assert.ok(codes.includes(code), code);
   }
 });

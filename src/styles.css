@@ -63,6 +63,10 @@ th, td { padding: 11px 12px; border-bottom: 1px solid #e3e9e3; vertical-align: t
 th { color: #586b60; white-space: nowrap; }
 td pre { font-size: 12px; }
 .overview-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }
+.company-story { background: #eaf2e9; border: 1px solid #d3e3d4; border-radius: 15px; padding: 20px 23px; margin-bottom: 18px; }
+.company-story .eyebrow { color: #49745e; margin-bottom: 4px; }
+.company-story h3 { font-size: 21px; }
+.company-story p { color: #43574e; font-size: 15px; line-height: 1.65; margin-top: 6px; max-width: 85ch; }
 .overview-card, .overview-panel { background: #fff; border: 1px solid #dce4dd; border-radius: 15px; box-shadow: 0 3px 12px #20352f08; }
 .overview-card { padding: 19px; min-width: 0; }
 .overview-card-icon, .highlight-icon, .recent-icon { display: grid; place-items: center; flex-shrink: 0; color: #276345; background: #e8f1e8; }

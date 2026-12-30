@@ -1,11 +1,10 @@
 import React from 'react';
 import { buildTimelineView } from './lib/timelineView.js';
+import { formatInr as money } from './lib/display.js';
 import './timeline.css';
 
-const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const count = new Intl.NumberFormat('en-IN');
 const calendar = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const money = value => value == null ? 'amount unavailable' : currency.format(value);
 const date = value => value ? calendar.format(new Date(value + 'T00:00:00Z')) : 'Date unavailable';
 
 const titles = {
@@ -15,10 +14,14 @@ const titles = {
   'Share allotment': 'Shares allotted',
   'Loan registered': 'Loan registered',
   'Loan repaid': 'Loan repaid',
+  'Accounts': 'Annual accounts',
 };
 
 function description(row) {
   switch (row.form) {
+    case 'Accounts':
+      return 'Financial year ' + (row.financialYear ?? 'unavailable') + '. Revenue ' + money(row.revenueInr) +
+        ' and profit ' + money(row.profitInr) + (row.unitInterpretation ? ' using the inferred crore unit.' : '.');
     case 'Incorporation':
       return 'Initial capital of ' + money(row.capitalInr) +
         (row.directors?.length ? '. Initial directors were ' + row.directors.join(', ') + '.' : '. Initial directors unavailable.');

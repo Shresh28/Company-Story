@@ -20,7 +20,9 @@ test('every financial value and issue can be traced to original records', () => 
     const filing = data.rows.find(row => row.id === year.filingId && row.status === 'included');
     assert.ok(filing);
     const raw = source.filings[filing.index];
-    const factor = { rupees: 1, lakhs: 100000, crores: 10000000 }[raw.unit];
+    // Only this exact source filing has an inferred unit.
+    const unit = raw.id === 'S1239' ? 'crores' : raw.unit;
+    const factor = { rupees: 1, lakhs: 100000, crores: 10000000 }[unit];
     assert.equal(year.revenueInr, Math.round(raw.revenue * factor));
     assert.equal(year.profitInr, Math.round(raw.profit * factor));
     assert.equal(year.filingId, raw.id);
@@ -28,6 +30,26 @@ test('every financial value and issue can be traced to original records', () => 
   for (const issue of buildQualityView(data).issues) {
     assert.ok(issue.records.length || issue.code === 'missing-accounts');
     for (const row of [...issue.records, ...issue.related]) assert.deepEqual(row.raw, source.filings[row.index]);
+  }
+});
+
+test('every source monetary field is preserved and converted using only its recorded unit or the S1239 inference', () => {
+  const source = JSON.parse(bytes);
+  const data = processFilings(source);
+  for (const row of data.rows) {
+    const raw = source.filings[row.index];
+    assert.deepEqual(row.raw, raw);
+    if (raw.form === 'Accounts') {
+      const factor = raw.id === 'S1239' ? 10_000_000 :
+        { rupees: 1, lakhs: 100_000, crores: 10_000_000 }[raw.unit];
+      assert.equal(row.revenueInr, Math.round(raw.revenue * factor), raw.id);
+      assert.equal(row.profitInr, Math.round(raw.profit * factor), raw.id);
+    }
+    for (const [sourceField, processedField] of [
+      ['capital_inr', 'capitalInr'], ['raised_inr', 'raisedInr'], ['amount_inr', 'amountInr'],
+    ]) {
+      if (Object.hasOwn(raw, sourceField)) assert.equal(row[processedField], raw[sourceField], raw.id);
+    }
   }
 });
 

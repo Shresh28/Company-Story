@@ -1,19 +1,15 @@
 export const LARGE_CHANGE_PCT = 50;
 export const CRORE = 10_000_000;
 
-// Keep the reported values and attach provenance and review signals for display.
+// Attach provenance and contextual changes to the processed values.
 export function buildFinancialView(data) {
   const filings = new Map(data.rows.filter(r => r.status === 'included' && r.form === 'Accounts')
     .map(r => [r.id, r]));
-  const outlierIndexes = new Set(data.issues.filter(i => i.code === 'revenue-outlier')
-    .flatMap(i => i.recordIndexes));
   const rows = data.financials.map(row => {
     const filing = filings.get(row.filingId);
-    const outlier = !!filing && outlierIndexes.has(filing.index);
     return {
       ...row, filed: filing?.filed ?? null, revised: filing?.revised ?? false,
       loss: row.profitInr !== null && row.profitInr < 0,
-      outlier,
       largeChange: row.revenueChangePct !== null && Math.abs(row.revenueChangePct) >= LARGE_CHANGE_PCT,
     };
   });
@@ -25,8 +21,6 @@ export function buildFinancialView(data) {
     return {
       ...row, profitChangePct,
       largeProfitChange: profitChangePct !== null && Math.abs(profitChangePct) >= LARGE_CHANGE_PCT,
-      growthNeedsReview: row.revenueChangePct !== null &&
-        (row.outlier || !!previous?.outlier),
     };
   });
 }

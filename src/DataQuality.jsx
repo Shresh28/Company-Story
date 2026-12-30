@@ -15,11 +15,16 @@ function RecordDetails({ row }) {
 }
 
 function IssueCard({ issue }) {
+  const interpreted = issue.code === 'inferred-unit' ? issue.records[0] : null;
   return <article className={'quality-issue ' + issue.severity}>
     <div className="quality-issue-heading"><h4>{issue.title}</h4>
       <span className={'quality-badge ' + issue.severity}>{labels[issue.severity] ?? issue.severity}</span></div>
     <div className="quality-explanation"><strong>Problem</strong><p>{issue.message}</p></div>
     <div className="quality-explanation"><strong>Handling</strong><p>{issue.handling}</p></div>
+    {interpreted && <div className="quality-explanation"><strong>Source and interpretation</strong>
+      <p>Source · ₹{interpreted.raw.revenue} lakh revenue, ₹{interpreted.raw.profit} lakh profit.</p>
+      <p>Dashboard · ₹{interpreted.revenueInr / 100000} lakh revenue, ₹{interpreted.profitInr / 100000} lakh profit (inferred).</p>
+    </div>}
     <div className="quality-references">
       <strong>Affected filings</strong>
       {issue.records.length ? issue.records.map(row => <RecordDetails key={row.index} row={row}/>)

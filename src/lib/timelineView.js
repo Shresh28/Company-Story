@@ -12,7 +12,8 @@ function sourceDate(row) {
 // them to the accepted timeline used for calculations and director history.
 export function buildTimelineView(data) {
   const byIndex = new Map(data.rows.map(row => [row.index, row]));
-  const eventRows = data.rows.filter(row => EVENT_TYPES.has(row.form) && row.status !== 'duplicate');
+  const eventRows = data.rows.filter(row => (EVENT_TYPES.has(row.form) && row.status !== 'duplicate') ||
+    (row.form === 'Accounts' && row.status === 'included'));
   const byId = new Map();
   for (const row of eventRows) {
     if (typeof row.id !== 'string' || !row.id) continue;

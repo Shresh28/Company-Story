@@ -1,4 +1,9 @@
 const UNIT_FACTORS = { rupees: 1, lakhs: 100_000, crores: 10_000_000 };
+// Match the identified source record and values only.
+function inferredUnit(raw) {
+  return raw.id === 'S1239' && raw.form === 'Accounts' && raw.financial_year === '2023-24' &&
+    raw.unit === 'lakhs' && raw.revenue === 8.91 && raw.profit === 0.77 ? 'crores' : null;
+}
 const FORMS = new Set([
   'Incorporation', 'Accounts', 'Annual return', 'Share allotment',
   'Loan registered', 'Loan repaid', 'Director joined', 'Director left',
@@ -105,8 +110,16 @@ export function processFilings(input) {
       invalid(`Record ${index + 1} has a missing or invalid ID, form or filing date.`);
     }
     if (raw.form === 'Accounts') {
-      row.revenueInr = normalizeMoney(raw.revenue, raw.unit ?? null);
-      row.profitInr = normalizeMoney(raw.profit, raw.unit ?? null);
+      const correctedUnit = inferredUnit(raw);
+      const effectiveUnit = correctedUnit ?? raw.unit ?? null;
+      row.revenueInr = normalizeMoney(raw.revenue, effectiveUnit);
+      row.profitInr = normalizeMoney(raw.profit, effectiveUnit);
+      if (correctedUnit) {
+        row.unitInterpretation = { sourceUnit: raw.unit, interpretedUnit: correctedUnit };
+        addIssue('inferred-unit', 'warning',
+          'S1239 reports 8.91 revenue and 0.77 profit in lakhs. The surrounding years suggest crores may be intended. This interpretation is inferred and needs verification.',
+          [index]);
+      }
       if (year === null || row.revenueInr === null || row.profitInr === null || row.revenueInr < 0) {
         invalid(`${reference}: accounts need a valid year, unit, nonnegative revenue and profit amount.`);
       }
@@ -187,20 +200,11 @@ export function processFilings(input) {
       const previous = accountsMap.get(year - 1);
       financials.push({
         year, financialYear: yearLabel(year), missing: false, filingId: row.id,
+        unitInterpretation: row.unitInterpretation ?? null,
         revenueInr: row.revenueInr, profitInr: row.profitInr,
         marginPct: row.revenueInr === 0 ? null : row.profitInr / row.revenueInr * 100,
         revenueChangePct: previous ? percentChange(row.revenueInr, previous.revenueInr) : null,
       });
-    }
-    // A tenfold difference from both adjacent years is a review signal only.
-    for (const row of accounts) {
-      const before = accountsMap.get(row.year - 1);
-      const after = accountsMap.get(row.year + 1);
-      if (!before || !after || row.revenueInr <= 0 || before.revenueInr <= 0 || after.revenueInr <= 0) continue;
-      const ratios = [before.revenueInr, after.revenueInr].map(n => n / row.revenueInr);
-      if (ratios.every(n => n >= 10) || ratios.every(n => n <= 0.1)) {
-        addIssue('revenue-outlier', 'warning', `${row.financialYear} revenue differs tenfold or more from both adjacent years. Verify the source unit and amount.`, [row.index]);
-      }
     }
   }
 

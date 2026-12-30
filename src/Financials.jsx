@@ -1,22 +1,19 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { buildFinancialView, chartDomain, lineSegments, CRORE, LARGE_CHANGE_PCT } from './lib/financialView.js';
+import { formatInr as money, formatPercent as percent } from './lib/display.js';
 import './financials.css';
 
-const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
 const compact = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 4 });
 const calendar = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const money = value => value == null ? 'Not available' : currency.format(value);
-const percent = value => value == null ? 'Not available' : value.toFixed(1) + '%';
 const date = value => value ? calendar.format(new Date(value + 'T00:00:00Z')) : 'Not available';
 
 function flagsFor(row) {
   return [
     row.missing && 'Missing accounts',
     row.loss && 'Loss',
-    row.outlier && 'Revenue outlier',
     row.largeChange && 'Large revenue change',
     row.largeProfitChange && 'Large profit change',
-    row.growthNeedsReview && 'Revenue growth needs review',
+    row.unitInterpretation && 'Unit inferred',
     row.revised && 'Revised',
   ].filter(Boolean);
 }
@@ -38,11 +35,11 @@ function TrendChart({ rows, field, title, selected, onSelect, color }) {
   }, []);
   const values = rows.map(row => row[field] == null ? null : row[field] / CRORE);
   const domain = chartDomain(values);
-  const left = 51, right = width - 15, top = 15, bottom = 185;
+  const left = 56, right = width - 20, top = 15, bottom = 185;
   const x = index => rows.length <= 1 ? (left + right) / 2 : left + index * (right - left) / (rows.length - 1);
   const y = value => bottom - (value - domain.min) / (domain.max - domain.min) * (bottom - top);
   const segments = lineSegments(values, x, y);
-  const skip = Math.max(1, Math.ceil((rows.length - 1) * 43 / Math.max(1, right - left)));
+  const skip = Math.max(1, Math.ceil((rows.length - 1) * 55 / Math.max(1, right - left)));
   const labelIndexes = rows.map((_, i) => i).filter(i => i % skip === 0 && (i === rows.length - 1 || rows.length - 1 - i >= skip));
   if (rows.length && !labelIndexes.includes(rows.length - 1)) labelIndexes.push(rows.length - 1);
   const active = rows[selected];
@@ -77,7 +74,7 @@ function TrendChart({ rows, field, title, selected, onSelect, color }) {
           points={segment.map(p => p.x + ',' + p.y).join(' ')}/>)}
         {segments.flat().map(point => {
           const row = rows[point.index];
-          const warning = field === 'profitInr' && row.loss ? 'Loss' : field === 'revenueInr' && row.outlier ? 'Revenue outlier' : '';
+          const warning = field === 'profitInr' && row.loss ? 'Loss' : '';
           return <g key={point.index} data-point={point.index} tabIndex={0} role="button"
             aria-label={row.financialYear + ', ' + money(row[field]) + (warning ? ', ' + warning : '')}
             aria-pressed={selected === point.index} className="chart-point"
@@ -101,18 +98,17 @@ export default function Financials({ data }) {
   const rows = buildFinancialView(data);
   const [selected, setSelected] = useState(() => Math.max(0, rows.findLastIndex(row => !row.missing)));
   const active = rows[selected];
-  const reviewRows = rows.filter(row => row.missing || row.outlier);
+  const reviewRows = rows.filter(row => row.missing);
   return <div className="financials">
     {!rows.length ? <div className="data-panel">No financial accounts are available.</div> : <>
       <div className="financial-charts">
         <TrendChart rows={rows} field="revenueInr" title="Revenue" selected={selected} onSelect={setSelected} color="#327551"/>
         <TrendChart rows={rows} field="profitInr" title="Profit" selected={selected} onSelect={setSelected} color="#46778b"/>
       </div>
-      <p className="chart-help">Select a point or a financial year to inspect its filing. Gaps indicate missing accounts. Each chart uses its own scale. <span className="legend-loss">Red</span> marks losses and <span className="legend-warning">amber</span> marks revenue outliers.</p>
+      <p className="chart-help">Select a point or a financial year to inspect its filing. Gaps indicate unavailable accounts. Each chart uses its own scale. <span className="legend-loss">Red</span> marks losses.</p>
       {reviewRows.length > 0 && <aside className="financial-notice" aria-label="Financial data warnings">
-        <strong>Data to review</strong>
-        <ul>{reviewRows.map(row => <li key={row.year}>{row.financialYear} · {row.missing
-          ? 'No accounts available.' : 'Unusual revenue. Verify the source amount and unit.'}</li>)}</ul>
+        <strong>Coverage gaps</strong>
+        <ul>{reviewRows.map(row => <li key={row.year}>{row.financialYear} · No accounts available in the source.</li>)}</ul>
       </aside>}
       <section className="financial-detail" aria-label="Selected financial year">
         <div className="financial-detail-heading"><div><div className="eyebrow">Filing details</div><h3>Selected year</h3></div>
@@ -129,12 +125,12 @@ export default function Financials({ data }) {
             <div><span>Filed</span><strong>{date(active.filed)}</strong></div>
           </div>
           <div className="financial-flags">{flagsFor(active).map(flag => <span key={flag} className={'financial-flag ' + (flag === 'Loss' ? 'loss' : flag === 'Revised' ? 'revised' : 'warning')}>{flag}</span>)}</div>
-          {active.growthNeedsReview && <p className="growth-caution">Revenue growth uses a year with unusual reported revenue. Verify the filing amounts before interpreting the change.</p>}
+          {active.unitInterpretation && <p className="growth-caution">Figures use an inferred crore unit for S1239. Verify the original accounts in Data Quality.</p>}
         </>}
       </section>
       <section className="financial-records">
         <h3>Annual financials</h3>
-        <p>Growth compares consecutive years. Profit growth is unavailable when prior profit is zero or negative. Changes of {LARGE_CHANGE_PCT}% or more are marked for context. Growth involving a revenue outlier needs review.</p>
+        <p>Growth compares consecutive years. Profit growth is unavailable when prior profit is zero or negative. Changes of {LARGE_CHANGE_PCT}% or more are marked for context.</p>
         <div className="financial-table responsive-record-table">
           <table aria-label="Annual financials"><thead><tr><th>Financial year</th><th>Revenue</th><th>Profit</th><th>Margin</th><th>Revenue growth</th><th>Profit growth</th><th>Filing</th><th>Notes</th></tr></thead>
             <tbody>{rows.map((row, index) => <tr key={row.year} className={selected === index ? 'selected-financial-row' : ''}>

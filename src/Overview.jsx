@@ -1,14 +1,13 @@
 import React from 'react';
+import { formatInr as money } from './lib/display.js';
+import { buildCompanyStory } from './lib/companyStory.js';
+import { buildQualityView } from './lib/qualityView.js';
 
-const currency = new Intl.NumberFormat('en-IN', {
-  style: 'currency', currency: 'INR', maximumFractionDigits: 0,
-});
 const calendar = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
 const count = new Intl.NumberFormat('en-IN');
 const unavailable = 'Not available';
-const money = value => value == null ? unavailable : currency.format(value);
 const date = value => value ? calendar.format(new Date(value + 'T00:00:00Z')) : unavailable;
 const number = value => value == null ? unavailable : count.format(value);
 
@@ -38,7 +37,9 @@ function SummaryCard({ label, value, detail, icon }) {
 }
 
 function eventDetail(row) {
-  if (row.form === 'Accounts') return row.financialYear ? 'Financial year ' + row.financialYear : 'Accounts filed';
+  if (row.form === 'Accounts') return (row.financialYear ? 'Financial year ' + row.financialYear : 'Accounts filed') +
+    ' · Revenue ' + money(row.revenueInr) + ' · Profit ' + money(row.profitInr) +
+    (row.unitInterpretation ? ' · Unit inferred' : '');
   if (row.form === 'Annual return') return row.shareholders == null ? 'Annual return filed'
     : number(row.shareholders) + ' shareholders · ' + (row.financialYear ?? 'Year unavailable');
   if (row.form === 'Share allotment') return number(row.shares) + ' shares · ' + money(row.raisedInr) + ' raised';
@@ -49,6 +50,8 @@ function eventDetail(row) {
 export default function Overview({ data, onNavigate }) {
   const { incorporation, directors, latestFinancial, latestAnnualReturn, latestAllotment, recentEvents } = data.overview;
   const latestYear = latestFinancial?.financialYear;
+  const story = buildCompanyStory(data);
+  const { issues } = buildQualityView(data);
   const highlights = [
     { icon: 'capital', label: 'Initial capital', value: money(incorporation?.capitalInr) },
     { icon: 'people', label: 'Directors based on filings', value: directors?.length ? directors.join(', ') : unavailable },
@@ -56,6 +59,10 @@ export default function Overview({ data, onNavigate }) {
       value: latestAllotment ? number(latestAllotment.shares) + ' shares · ' + money(latestAllotment.raisedInr) : unavailable },
   ];
   return <div className="overview">
+    {story.length > 0 && <section className="company-story" aria-labelledby="story-title">
+      <div className="eyebrow">At a glance</div><h3 id="story-title">Company story</h3>
+      <p>{story.join(' ')}</p>
+    </section>}
     <div className="overview-cards">
       <SummaryCard label="Latest revenue" value={money(latestFinancial?.revenueInr)}
         detail={latestYear ? 'Financial year ' + latestYear : unavailable} icon="revenue"/>
@@ -83,14 +90,15 @@ export default function Overview({ data, onNavigate }) {
           <div className="recent-icon"><OverviewIcon name={row.form === 'Accounts' || row.form === 'Annual return' ? 'file' : 'event'}/></div>
           <div><div className="recent-title">{row.form}{row.revised ? ' · Revised' : ''}</div>
             <div className="recent-detail">{eventDetail(row)}</div>
-            <time dateTime={row.filed ?? undefined}>{date(row.filed)}</time></div>
+            <time dateTime={row.filed ?? undefined}>{date(row.filed)}</time>
+            {row.id && <div className="recent-detail">Filing {row.id}</div>}</div>
         </li>)}</ol> : <p className="overview-empty">No filing activity available.</p>}
         {onNavigate && <button className="overview-link" type="button" onClick={() => onNavigate('filings')}>View all filings <span aria-hidden="true">→</span></button>}
       </section>
     </div>
-    {data.issues.length > 0 && <details className="data-panel quality-notes">
-      <summary>Processing notes ({data.issues.length})</summary>
-      <ul className="data-list">{data.issues.map((issue, index) => (
+    {issues.length > 0 && <details className="data-panel quality-notes">
+      <summary>Filing review notes ({issues.length})</summary>
+      <ul className="data-list">{issues.map((issue, index) => (
         <li key={index}><strong>{issue.severity}</strong><span>{issue.message}</span></li>
       ))}</ul>
       {onNavigate && <button className="overview-link" type="button" onClick={() => onNavigate('quality')}>Open Data Quality <span aria-hidden="true">→</span></button>}

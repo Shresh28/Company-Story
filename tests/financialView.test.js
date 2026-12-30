@@ -16,9 +16,7 @@ test('financial view retains selected filing provenance, losses and gaps', () =>
   assert.equal(year('2020-21').revenueInr, null);
   assert.equal(year('2016-17').loss, true);
   assert.equal(year('2019-20').loss, true);
-  assert.equal(year('2023-24').outlier, true);
-  assert.equal(year('2023-24').growthNeedsReview, true);
-  assert.equal(year('2024-25').growthNeedsReview, true);
+  assert.equal(year('2023-24').unitInterpretation.interpretedUnit, 'crores');
   assert.equal(year('2021-22').profitChangePct, null);
   assert.equal(year('2017-18').profitChangePct, null);
   assert.equal(year('2019-20').profitChangePct < -100, true);

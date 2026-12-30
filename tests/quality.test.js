@@ -12,9 +12,12 @@ test('quality view explains all issues and retains filing references', () => {
   const { issues, counts } = buildQualityView(data);
   const codes = new Set(issues.map(issue => issue.code));
   for (const code of ['duplicate-id', 'superseded-accounts', 'revised-accounts', 'missing-accounts',
-    'revenue-outlier', 'large-financial-change', 'mixed-date-formats', 'mixed-money-units', 'loan-chronology']) {
+    'inferred-unit', 'mixed-date-formats', 'mixed-money-units', 'loan-chronology']) {
     assert.ok(codes.has(code), code);
   }
+  assert.ok(!codes.has('revenue-outlier'));
+  assert.ok(!codes.has('large-financial-change'));
+  assert.equal(issues[0].code, 'inferred-unit');
   assert.equal(counts.all, issues.length);
   assert.equal(counts.all, counts.error + counts.warning + counts.info);
   assert.ok(issues.every(issue => issue.title && issue.message && issue.handling));
