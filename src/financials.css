@@ -1,0 +1,54 @@
+.financial-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 16px; }
+.financial-chart, .financial-detail, .financial-records { background: #fff; border: 1px solid #dce4dd; border-radius: 15px; box-shadow: 0 3px 12px #20352f08; min-width: 0; }
+.financial-chart { padding: 20px; }
+.chart-heading, .financial-detail-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.chart-heading .eyebrow, .financial-detail-heading .eyebrow { color: #49745e; margin-bottom: 4px; }
+.chart-unit { font-size: 11px; font-weight: 650; color: #52665b; background: #edf3ed; padding: 5px 9px; border-radius: 20px; }
+.chart-selection { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 15px 0 4px; }
+.chart-selection strong { font-size: 22px; letter-spacing: -.04em; }
+.chart-selection span, .chart-help, .financial-records > p { font-size: 13px; color: #586b60; line-height: 1.5; }
+.chart-canvas { width: 100%; min-width: 0; }
+.chart-canvas svg { display: block; overflow: visible; }
+.chart-grid { stroke: #e2e9e2; stroke-width: 1; }
+.chart-zero { stroke: #a5b7a9; stroke-width: 1.2; }
+.chart-guide { stroke: #9aada0; stroke-width: 1; stroke-dasharray: 4 4; }
+.chart-label { fill: #586b60; font-size: 10px; }
+.chart-point { cursor: pointer; outline: none; }
+.chart-point:focus-visible circle:last-child { stroke: #173b35; stroke-width: 3px; }
+.chart-empty { padding: 45px 0; text-align: center; color: #586b60; }
+.chart-help { margin: 10px 2px 16px; }
+.legend-loss, .loss-value { color: #a13e34; font-weight: 700; }
+.legend-warning { color: #955719; font-weight: 700; }
+.financial-notice { border: 1px solid #e7c994; background: #fff7e9; color: #754912; border-radius: 12px; padding: 14px 18px; margin: 16px 0; font-size: 14px; }
+.financial-notice ul { margin: 5px 0 0; padding-left: 20px; line-height: 1.5; }
+.financial-detail, .financial-records { padding: 20px; margin-top: 16px; }
+.financial-detail-heading label { font-size: 13px; color: #52665b; display: flex; align-items: center; gap: 8px; }
+.financial-detail select { border: 1px solid #bacbbd; background: #fff; color: #20352f; padding: 7px 10px; border-radius: 8px; font: inherit; }
+.financial-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 14px; margin: 18px 0 8px; }
+.financial-detail-grid span, .financial-detail-grid strong, .financial-table small { display: block; }
+.financial-detail-grid span, .financial-table small { color: #586b60; font-size: 12px; }
+.financial-detail-grid strong { margin-top: 4px; font-size: 16px; }
+.financial-flags { display: flex; flex-wrap: wrap; gap: 5px; }
+.growth-caution { color: #754912; background: #fff7e9; border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 13px; line-height: 1.5; }
+.financial-flag { display: inline-block; border-radius: 20px; font-size: 11px; font-weight: 650; padding: 4px 8px; white-space: nowrap; }
+.financial-flag.loss { background: #fbe7e3; color: #983c31; }
+.financial-flag.warning { background: #fff0d7; color: #855015; }
+.financial-flag.revised { background: #e5f0e6; color: #276345; }
+.financial-records > p { margin: 6px 0 14px; }
+.financial-table table { width: 100%; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.financial-table th, .financial-table td { padding: 9px 6px; white-space: normal; overflow-wrap: anywhere; }
+.financial-table td:last-child { min-width: 0; }
+.financial-table .financial-flag { white-space: normal; }
+.financial-table small { margin-top: 3px; }
+.selected-financial-row { background: #f0f6ef; }
+.year-button { color: #245d41; font-weight: 700; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.year-button:hover { text-decoration: underline; }
+.financials :focus-visible { outline: 2px solid #337454; outline-offset: 3px; }
+@media (max-width: 760px) {
+  .financial-chart, .financial-detail, .financial-records { padding: 15px; }
+}
+@media (max-width: 1200px) {
+  .financial-table table { min-width: 0; }
+  .financial-table td, .financial-table td:last-child { white-space: normal; min-width: 0; }
+  .financial-table th[scope="row"] { border-bottom: 1px solid #dce4dd; margin-bottom: 3px; }
+}

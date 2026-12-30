@@ -1,0 +1,31 @@
+.governance-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.governance-panel { background: #fff; border: 1px solid #dce4dd; border-radius: 15px; padding: 23px; margin-top: 16px; box-shadow: 0 3px 12px #20352f08; }
+.governance-panel > .eyebrow { color: #49745e; margin-bottom: 4px; }
+.governance-panel h3 { font-size: 22px; }
+.governance-panel > p { color: #586b60; font-size: 14px; line-height: 1.5; margin-top: 5px; }
+.governance-list, .shareholder-history { list-style: none; margin: 17px 0 0; padding: 0; }
+.governance-entry { display: flex; gap: 13px; position: relative; padding: 0 0 18px; }
+.governance-entry:not(:last-child)::before { content: ""; position: absolute; left: 6px; top: 14px; bottom: 0; width: 2px; background: #d7e5d9; }
+.governance-dot { width: 14px; height: 14px; flex: 0 0 14px; border: 3px solid #b6d3bc; background: #327551; border-radius: 50%; margin-top: 3px; z-index: 1; }
+.governance-entry h4 { margin: 0; font-size: 16px; }
+.governance-entry p, .allotment-entry > span { margin-top: 3px; font-size: 14px; color: #52665b; }
+.governance-source { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 12px; margin-top: 7px; font-size: 12px; color: #586b60; }
+.governance-source details { min-width: 0; max-width: 100%; }
+.governance-source pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #edf3ed; padding: 10px; border-radius: 8px; }
+.shareholder-history { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+.shareholder-history > li, .allotment-entry { border: 1px solid #dce4dd; border-radius: 11px; padding: 14px; background: #fbfcfa; min-width: 0; }
+.shareholder-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 5px; font-size: 14px; }
+.shareholder-heading span { color: #52665b; }
+.count-track { height: 7px; background: #e5eee5; border-radius: 10px; margin: 12px 0 7px; overflow: hidden; }
+.count-track > div { height: 100%; background: #43815b; border-radius: inherit; }
+.count-change { font-size: 12px; color: #276345; font-weight: 650; line-height: 1.5; }
+.allotment-entry { margin-bottom: 10px; }
+.allotment-entry > strong, .allotment-entry > span { display: block; }
+.governance-review { color: #855015 !important; font-size: 12px; background: #fff4df; border-radius: 6px; padding: 5px 8px; }
+.governance-empty { padding: 12px 0; }
+@media (max-width: 900px) {
+  .governance-summary { grid-template-columns: 1fr; gap: 10px; }
+}
+@media (max-width: 760px) {
+  .governance-panel { padding: 16px; }
+}

@@ -1,0 +1,35 @@
+.quality-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.quality-panel { background: #fff; border: 1px solid #dce4dd; border-radius: 15px; padding: 23px; margin-top: 16px; box-shadow: 0 3px 12px #20352f08; }
+.quality-panel > .eyebrow { color: #49745e; margin-bottom: 4px; }
+.quality-panel > h3 { font-size: 23px; }
+.quality-panel > p { color: #586b60; font-size: 14px; line-height: 1.5; margin-top: 5px; }
+.quality-filters { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0; }
+.quality-filters button { border: 1px solid #d4e1d6; background: #fff; border-radius: 20px; color: #43574e; padding: 6px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.quality-filters button[aria-pressed="true"] { background: #dcebe0; color: #174c36; border-color: #b9d4bf; }
+.quality-filters button:focus-visible, .quality-view summary:focus-visible { outline: 2px solid #337454; outline-offset: 3px; }
+.quality-issues { display: grid; gap: 12px; }
+.quality-issue { background: #fbfcfa; border: 1px solid #dce4dd; border-left: 4px solid #8aa994; border-radius: 11px; padding: 17px; min-width: 0; }
+.quality-issue.warning { border-left-color: #bb8435; }
+.quality-issue.error { border-left-color: #b04438; }
+.quality-issue-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.quality-issue-heading h4 { margin: 0; font-size: 17px; letter-spacing: -.025em; }
+.quality-badge { border-radius: 20px; padding: 4px 9px; font-size: 11px; font-weight: 700; }
+.quality-badge.info { color: #276345; background: #e5f0e6; }
+.quality-badge.warning { color: #855015; background: #fff0d7; }
+.quality-badge.error { color: #983c31; background: #fbe7e3; }
+.quality-explanation { margin-top: 8px; }
+.quality-explanation strong, .quality-references > strong { font-size: 12px; color: #43574e; }
+.quality-explanation p, .quality-references > p { color: #586b60; font-size: 14px; line-height: 1.5; margin-top: 2px; }
+.quality-references { border-top: 1px solid #dce4dd; margin-top: 12px; padding-top: 10px; }
+.quality-record { margin-top: 6px; }
+.quality-record summary { font-size: 13px; overflow-wrap: anywhere; }
+.quality-record summary span, .quality-record-meta { color: #586b60; font-weight: 400; font-size: 12px; }
+.quality-record-meta { margin-top: 5px; }
+.quality-record pre { background: #edf3ed; border-radius: 8px; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+.quality-related-title { display: block; margin-top: 12px; }
+.quality-empty { padding: 12px 0; }
+@media (max-width: 760px) {
+  .quality-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .quality-panel { padding: 15px; }
+  .quality-issue { padding: 12px; }
+}
